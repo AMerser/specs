@@ -47,7 +47,7 @@
 | [skill/chat-selected-skill.md](skill/chat-selected-skill.md) | 聊天中选中的 Skill 按 Catalog ID 解析、带序号标记与路径对应、历史保留原文、不可用时拒绝整条消息并保留草稿 |
 | [skill/legacy-effect-cleanup.md](skill/legacy-effect-cleanup.md) | 升级时只删除与账本完全匹配的旧受管目录、pre-0025 原子备份与不可逆降级拒绝 |
 
-[对话入口与编辑版本决策](../../../../../decisions/desktop/core/agent/session/20261226-session-entry-edit-versions.md)（`approved`）的验证义务：
+[对话入口与编辑版本决策](../../../../../decisions/desktop/core/agent/session/20261226-session-entry-edit-versions.md)（`implemented`，代表性证据固定于 desktop 提交 `e7c75e1a96e1bb7a585ba313448fcad23b934fc5`，对应 [desktop#1211](https://github.com/ora-space/desktop/pull/1211)）的验证义务：
 
 | 用例文件 | 风险面 |
 | --- | --- |

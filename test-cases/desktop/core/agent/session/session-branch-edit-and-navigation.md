@@ -2,6 +2,8 @@
 
 本文件依据[会话分支与历史编辑决策](../../../../../decisions/desktop/core/agent/session/20261225-session-branching-and-history-edit.md)（`implemented`）D4、D8、D9 维护验证义务。代表性证据固定于 desktop 合并提交 `45601b53acdfb249b1c81c0738fb43093adf1852`（对应 [desktop#1142](https://github.com/ora-space/desktop/pull/1142) 与 [desktop#1149](https://github.com/ora-space/desktop/pull/1149)）；已覆盖路径与尚缺缺口按 `Covered`/`Partial`/`Missing` 如实记录。
 
+本页保留首期验证依据。侧栏的父子层级、来源缺失和删除后展示以[对话入口与编辑版本核心用例](session-entry-edit-versions.md#branch-numbers-survive-root-deletion)为准，原有折叠分组断言仅反映首期行为。
+
 ## Edit Entry Enforces User Message Only Validation Attachment Restore And Skill Re Pick
 
 - 风险：若允许编辑助手消息、工作流节点或原生会话，会破坏不可变语义；若空提交或无变化提交仍创建分支，会污染侧边栏与历史；若编辑旧消息时丢失原内联图片、错误继承原授权，或按名称猜测历史 Skill（历史无 Catalog ID，同名 Skill 可来自不同来源），会误导用户或让 Agent 执行错误 Skill。

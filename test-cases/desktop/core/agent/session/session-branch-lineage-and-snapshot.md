@@ -32,7 +32,7 @@
 - 前置状态：普通聊天根会话 A（含多轮，指定第 j 轮与第 k 轮）；由 A 编辑第 k 轮得到 B，再编辑 B 的首条替换消息得到 C；另从 A 编辑第 k 轮得到 B'（同组兄弟）；另从当前分支 B 的继承前缀中：① 编辑原属 A 的第 j 轮消息得到 D；② 从原属 A 的第 j 轮后创建普通分支 N'（`after_turn`）；另从 A 第 k−1 轮后创建普通分支 N（其 `fork_from_seq` 可能与编辑第 k 轮的 `fork_from_seq` 相同）；随后软删除 A。
 - 触发：分别创建 B、C、B'、N、D、N'，查询 `sessions` 谱系列、`session_source_ranges` 及 UI 版本组分组/计数；删除 A 后在 B/D 中再次编辑前缀消息并检查侧边栏分组与计数。
 - 必须成立：
-  - B、C、B' 拥有相同 `root_session_id = A`、相同 `parent_session_id = A`、相同谱系锚点 `fork_from_seq`、`fork_kind = 'edit'`，归为同一兄弟版本组；对话顶部切换器在 A 存在时将 A 算作第 1 版，A 删除后按存活兄弟分支从 1 计数并标记来源已删除。分支在侧边栏仍可访问，侧边栏的显示差异见 D8.1。
+  - B、C、B' 拥有相同 `root_session_id = A`、相同 `parent_session_id = A`、相同谱系锚点 `fork_from_seq`、`fork_kind = 'edit'`，归为同一兄弟版本组；对话顶部切换器在 A 存在时将 A 算作第 1 版，A 删除后按存活兄弟分支从 1 计数并标记来源已删除。分支在侧边栏仍可访问，侧栏展示以[当前侧栏用例](session-entry-edit-versions.md#sidebar-direct-parent-entries)为准。
   - 编辑 B 继承前缀里的第 j 轮消息得到 D：D 的 `parent_session_id = A`（最初产生第 j 轮消息的会话）、谱系锚点 `fork_from_seq` 为第 j 轮用户消息在 A 中的原首条记录 `seq`、快照截取点 `cutoff_seq` 为当前打开 B 文件中该消息首条 `seq`，`session_source_ranges` 保留归属区间。
   - 在 B 继承前缀中从第 j 轮后创建普通分支 N'：`parent_session_id = A`（最初产生第 j 轮的会话）、`fork_from_seq = 第 j 轮 TurnEnded.seq + 1`、`cutoff_seq = 当前打开 B 文件中该轮 TurnEnded.seq + 1`，`fork_kind = 'after_turn'`。
   - 普通分支 N 与编辑分支 B 即使 `fork_from_seq` 相同，也分别归入 `fork_kind = 'after_turn'` 与 `'edit'` 两个不同组，不混列。
@@ -72,7 +72,7 @@
 - 必须成立：
   - A 的删除不级联删除 B/C 的 `sessions` 行，也不影响 B/C 的 JSONL 文件。
   - B/C 历史文件完整独立可读，继续发消息在 B/C 各自历史中正常追加；完整无 `Gap` 子分支绑定诊断保持 `Readable`，含 `Gap` 子分支保持 `Incomplete`。
-  - B/C 的 `parent_session_id` 仍指向 A，UI 标记来源 A「已删除」并禁用跳转到 A，但 B 与 C 之间（及剩余兄弟之间）仍可正常切换；侧边栏按存活兄弟重新计数并由最早创建的存活分支兜底组标题，分支不从列表消失。
+  - B/C 的 `parent_session_id` 仍指向 A，UI 标记来源 A「已删除」并禁用跳转到 A，但 B 与 C 之间（及剩余兄弟之间）仍可正常切换；保留分支不从列表消失，展示按[当前侧栏用例](session-entry-edit-versions.md#sidebar-direct-parent-entries)验证。
   - `session_source_ranges` 保留原映射，父删除后仍可定位原产生会话。
 - 禁止结果：删除父会话级联删除子会话或其历史文件；子分支断链无法回放/续写；因来源已删导致整个版本组不可用、分支从侧边栏消失或跳转产生死链。
 - 决策依据：会话分支与历史编辑决策 D1.4、D2.5、D8.1–D8.2，不变量 5。

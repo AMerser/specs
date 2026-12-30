@@ -1,6 +1,6 @@
 # 对话入口与编辑版本核心用例
 
-以下用例依据[对话入口与编辑版本决策](../../../../../decisions/desktop/core/agent/session/20261226-session-entry-edit-versions.md)（`implemented`），验证 [desktop#1211](https://github.com/ora-space/desktop/pull/1211) 在原入口切换编辑版本、显式分支编号与入口级删除等行为；首期分支功能的既有测试不能替代入口级验收。代表性证据固定于提交 `e7c75e1a96e1bb7a585ba313448fcad23b934fc5`，函数名可在对应测试文件内按名称定位；未覆盖或只覆盖较低层规则的义务如实标为 `Partial`/`Missing`，并注明缺口。
+以下用例依据[对话入口与编辑版本决策](../../../../../decisions/desktop/core/agent/session/20261226-session-entry-edit-versions.md)（`implemented`），验证 [desktop#1211](https://github.com/ora-space/desktop/pull/1211) 在原入口切换编辑版本、显式分支编号与入口级删除等行为；首期分支功能的既有测试不能替代入口级验收。侧栏层级与搜索的组件证据固定于 `ac0347a0c99294381d5b89948d53540bbec205f8`，其他代表性证据固定于提交 `e7c75e1a96e1bb7a585ba313448fcad23b934fc5`，函数名可在对应测试文件内按名称定位；未覆盖或只覆盖较低层规则的义务如实标为 `Partial`/`Missing`，并注明缺口。
 
 ## Inherited Edits Stay In Their Entry
 
@@ -188,22 +188,57 @@ M 在第 3 轮起题，N 从 M 第 4 轮后分出。在 N 替换第 3 轮。分�
 
 ### 必须成立
 
-同根同事务分配不同整数，删除不回收，编辑不编号。编号独立于改名，超过 99 正常展示。根删除后以来源已删除分组承接。
+同根同事务分配不同整数，删除不回收，编辑不编号。编号独立于改名，超过 99 正常展示。
 
 ### 禁止结果
 
-重复编号、按当前数量重排或用顶部切换显式分支。
+重复编号、按当前数量重排、用顶部切换显式分支。
 
 ### 验证义务与证据
 
 | 验证义务 | 状态 | 直接证据 |
 | --- | --- | --- |
 | 同根并发分配与高水位 | Partial | [删除后继续取号](https://github.com/ora-space/desktop/blob/e7c75e1a96e1bb7a585ba313448fcad23b934fc5/crates/db/src/repository_tests.rs#L3914) `session_entry_deletion_rechecks_acceptance_and_reserves_numbers` 断言同一事务分配 `branch_number = 1`，删除该分支后新分支取 2 而不回收；[0041 迁移](https://github.com/ora-space/desktop/blob/e7c75e1a96e1bb7a585ba313448fcad23b934fc5/crates/db/src/migration/schema/schema_v0041.rs#L56) `session_entries_keep_ambiguous_edits_and_deleted_numbers` 断言已删除分支仍占编号、同 `created_at` 的存活分支按 ID 稳定补号（`y` 得 2）且回滚重升结果一致；[并发创建](https://github.com/ora-space/desktop/blob/e7c75e1a96e1bb7a585ba313448fcad23b934fc5/crates/agent-runtime/src/restored_sessions/branch_tests.rs#L502) `branch_creation_cleans_up_rejects_busy_and_coalesces_concurrent_creates` 断言同一来源并发创建只接纳一个分支。缺口：没有同一谱系根下不同目标（根、编辑版本与子分支）真正并发创建并断言分配到不同编号的运行时测试；超过 99 的编号展示无测试。 |
-| 根删除后的折叠与编号展示 | Partial | [侧栏编号展示](https://github.com/ora-space/desktop/blob/e7c75e1a96e1bb7a585ba313448fcad23b934fc5/packages/app-shell/src/features/workspace/workspace-sidebar.test.tsx#L1648) `shows a single active edit row and numbers only explicit branches` 断言显式分支显示 `01 · Another path`、编辑版本不新增侧栏行；[分组与孤儿根](https://github.com/ora-space/desktop/blob/e7c75e1a96e1bb7a585ba313448fcad23b934fc5/packages/app-shell/src/features/chat/branch-helpers.test.ts#L175) `groups sidebar branches under their parent and keeps orphan branches visible` 断言根下分组与来源已删除的孤儿分支仍可见，并把同父级分支聚合为入口与 `orphanSiblings`；[派生分支保留](https://github.com/ora-space/desktop/blob/e7c75e1a96e1bb7a585ba313448fcad23b934fc5/crates/db/src/repository_tests.rs#L3914) `session_entry_deletion_rechecks_acceptance_and_reserves_numbers` 断言删除入口后派生的显式分支仍保留且后续继续取新号。缺口：没有根删除后界面以“来源已删除”分组承接的渲染断言，也没有超过 99 的编号展示测试。 |
+| 编辑不编号，显式分支显示编号 | Partial | [编辑和显式分支](https://github.com/ora-space/desktop/blob/ac0347a0c99294381d5b89948d53540bbec205f8/packages/app-shell/src/features/workspace/workspace-sidebar.test.tsx#L1987) `shows a single active edit row and numbers only explicit branches` 断言编辑版本不单列，独立分支显示“01 · Another path”。尚缺对全部编辑版本逐一切换后的编号断言。 |
+| 根删除后的编号保留 | Partial | [派生分支保留](https://github.com/ora-space/desktop/blob/e7c75e1a96e1bb7a585ba313448fcad23b934fc5/crates/db/src/repository_tests.rs#L3914) `session_entry_deletion_rechecks_acceptance_and_reserves_numbers` 断言删除入口后派生的显式分支仍保留且后续继续取新号。缺口：尚缺超过 99 的编号展示测试。 |
 
 ### 决策依据
 
 [对话入口与编辑版本决策][adr] D5、D6。
+
+## Sidebar Direct Parent Entries
+
+### 风险
+
+把谱系根误作直接父入口会改变层级。来源消失后错误合组会使同级入口随其他分支收起。键盘操作可能误切会话。
+
+### 前置状态与触发
+
+分别在项目和工作树中建立 A 的直接分支 B、D，从 B 新增的轮次分出 C。切换 B 的版本，键盘收展，搜索仅命中 C 的标题后清空。分别移除 A、仅隐藏 B。另在 B 中从继承自 A 的轮次分叉。
+
+### 必须成立
+
+- 初始 A 显示 2，B 显示 1，C 无箭头及计数。切换 B 的版本不改变层级。另从继承轮次分出的入口归 A，只有 A 的计数增加。
+- 箭头有可读名称及展开状态。Enter、空格仅改变展开状态。收起再展开 A 时保留 B 的手动状态。搜索临时展开 A、B，清空后恢复。
+- 删除 A 后，B、D 独立标记“来源不可见”，收起 B 仍可访问 D。仅 B 不可见时 C 单独可打开并显示同一标记，A 只计 D。原始记录缺失时不借编辑版本推断层级。
+- 来源 ID 在完整未删除会话列表中已不存在时，来源栏显示“来源会话已删除”并取消跳转。
+
+### 禁止结果
+
+把 C 挂到 A 下、把 D 挂到 B 下、仅凭侧栏不可见判定来源已删除，或用旧标题强制展开祖先。
+
+### 验证义务与证据
+
+| 验证义务 | 状态 | 直接证据 |
+| --- | --- | --- |
+| 直接来源、计数与键盘展开 | Partial | [嵌套与计数](https://github.com/ora-space/desktop/blob/ac0347a0c99294381d5b89948d53540bbec205f8/packages/app-shell/src/features/workspace/workspace-sidebar.test.tsx#L1675) `keeps nested branches under their direct entry in $workspaceId` 断言 A、B 分别为 2、1，叶子无箭头和数量，按可读名称定位箭头并验证展开状态及键盘操作。缺从继承轮次实际创建分支的端到端断言。 |
+| 搜索与手动状态 | Partial | [当前标题](https://github.com/ora-space/desktop/blob/ac0347a0c99294381d5b89948d53540bbec205f8/packages/app-shell/src/features/workspace/workspace-sidebar.test.tsx#L1835) `searches only rendered entry titles in $workspaceId` 及上述嵌套用例覆盖展示标题和祖先状态恢复。尚缺重启后默认收起与强制展开时点击无效的断言。 |
+| 父入口缺失 | Partial | [同级入口与标记](https://github.com/ora-space/desktop/blob/ac0347a0c99294381d5b89948d53540bbec205f8/packages/app-shell/src/features/workspace/workspace-sidebar.test.tsx#L1791) `does not collapse surviving peers into one another in $workspaceId`、[中间父入口](https://github.com/ora-space/desktop/blob/ac0347a0c99294381d5b89948d53540bbec205f8/packages/app-shell/src/features/workspace/workspace-sidebar.test.tsx#L1946) `keeps a child independent when only its middle parent is missing in $workspaceId`、[原始记录缺失](https://github.com/ora-space/desktop/blob/ac0347a0c99294381d5b89948d53540bbec205f8/packages/app-shell/src/features/chat/branch-helpers.test.ts#L173) `does not infer branch ancestry from an edit when the original is unavailable` 覆盖来源不可见标记、独立可达及不从编辑推断父级。未覆盖真实归档。 |
+| 来源栏与删除 | Partial | [来源提示](https://github.com/ora-space/desktop/blob/ac0347a0c99294381d5b89948d53540bbec205f8/packages/app-shell/src/features/chat/branch-bar.test.tsx#L7) `shows the deleted source notice without a jump when the parent is gone` 断言从完整列表移除来源后提示已删除且无跳转。尚缺真实删除并重启后的端到端验证。 |
+
+### 决策依据
+
+[对话入口与编辑版本决策][adr] D5、D6、D7。
 
 ## Legacy Migration Protects Ambiguous Origins
 
